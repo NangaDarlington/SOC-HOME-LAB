@@ -1,23 +1,21 @@
- # 01 - SOC Home Lab Architecture & SIEM Deployment
+ ## About This Lab
+I built this virtual Security Operations Center (SOC) lab on my workstation using **Oracle VirtualBox** to practice monitoring logs, detecting attacks, and writing incident reports. Since my PC has 16 GB of RAM, I planned the resources carefully so all three virtual machines can run smoothly at the same time.
 
-## Overview
-This project documents the design and deployment of an isolated virtualized Security Operations Center (SOC) lab built on a single workstation using **Oracle VirtualBox**. The environment is engineered to run SIEM log ingestion, endpoint telemetry, and attack simulations within a 16 GB host RAM budget.
+## My Workstation Setup
+* **PC:** HP EliteDesk 705 G4 (AMD Ryzen 5 PRO 2400GE, 16 GB RAM, 1.14 TB SSD)
+* **Monitors:** Three-screen setup—one for the Wazuh SIEM dashboard, one for the Windows and Kali VMs, and one for my notes and research.
 
-## Host Hardware & Multi-Monitor Workstation
-* **Host System:** HP EliteDesk 705 G4 (AMD Ryzen 5 PRO 2400GE, 16 GB RAM, 1.14 TB SSD)
-* **Workstation Layout:** Three-monitor setup dedicated to alert triage (SIEM dashboard), target/attacker VMs, and incident documentation/threat intelligence.
+## Network & Virtual Machines
+All virtual machines are connected to an isolated VirtualBox **NAT Network (`10.0.2.0/24`)**. This keeps the lab traffic separated from my home network while letting the VMs talk to each other.
 
-## Virtual Network & Resource Allocation
-All lab virtual machines operate inside an isolated VirtualBox **NAT Network (`10.0.2.0/24`)** to allow inter-VM communication while preventing exposure to the external home network.
-##
-| Virtual Machine | Operating System | RAM | vCPUs | Storage | Role |
-##
-| **Wazuh-SIEM-Server** | Ubuntu Server 26.04 LTS (Headless) | 4 GB | 2 | 60 GB | Central SIEM (Wazuh Manager, Indexer & Dashboard) at `10.0.2.5` |
-| **Windows-Victim** | Windows 10/11 + Sysmon | 4 GB | 2 | 60 GB | Monitored endpoint generating Windows Event & Sysmon logs |
-| **Kali-Attacker** | Kali Linux | 2 GB | 1 | 40 GB | Red-team machine for brute-force & payload simulations |
+| Virtual Machine | OS | RAM | CPUs | Storage | Purpose |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| **Wazuh-SIEM-Server** | Ubuntu Server 26.04 LTS | 4 GB | 2 | 60 GB | Runs Wazuh Manager, Indexer, and Dashboard (`10.0.2.5`) |
+| **Windows-Victim** | Windows 10/11 + Sysmon | 4 GB | 2 | 60 GB | Target machine sending Windows Event and Sysmon logs |
+| **Kali-Attacker** | Kali Linux | 2 GB | 1 | 40 GB | Attacker machine used to run brute-force and PowerShell tests |
 
-## Key Setup & Troubleshooting Milestones
-1. Configured VirtualBox NatNetwork (10.0.2.0/24) with DHCP enabled.
-2. Deployed a headless **Ubuntu Server** VM to conserve ~1.5 GB of RAM for log indexing.
-3. Diagnosed an initial root partition capacity limit via `/var/log/wazuh-install.log`, expanded the LVM logical volume (`lvextend` + `resize2fs`) to utilize the full 60 GB virtual disk, and cleared orphaned service ports.
-4. Completed **Wazuh 4.14 All-in-One** deployment (`wazuh-indexer`, `wazuh-manager`, `filebeat`, and `wazuh-dashboard`) and verified active web dashboard initialization.
+## What I Did & Fixed Along the Way
+1. Set up a VirtualBox `NatNetwork` (`10.0.2.0/24`) with DHCP enabled.
+2. Installed **Ubuntu Server** without a desktop interface to save around 1.5 GB of RAM for Wazuh.
+3. Ran into a disk space error during the Wazuh install. I checked `/var/log/wazuh-install.log`, saw that Ubuntu only allocated half of the virtual drive by default, and expanded the partition (`lvextend` and `resize2fs`) to use all 60 GB.
+4. Rebooted to clear leftover ports and finished installing **Wazuh 4.14** (Indexer, Manager, Filebeat, and Dashboard).
